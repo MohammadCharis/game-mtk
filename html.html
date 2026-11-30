@@ -1,0 +1,1141 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix Adventure — Mission to Matrix City</title>
+
+<style>
+:root{
+--navy:#17356d;
+--blue:#4779d8;
+--sky:#dcecff;
+--yellow:#ffd166;
+--mint:#b9f3df;
+--pink:#ffd7e5;
+--ink:#18253d;
+--white:#fff;
+--shadow:0 14px 35px #17356d20;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Nunito,system-ui,-apple-system,Segoe UI,sans-serif;
+color:var(--ink);
+background:linear-gradient(180deg,#eaf4ff,#f7fbff 55%,#fff8e9);
+min-height:100vh;
+}
+
+button{
+border:0;
+cursor:pointer;
+font:inherit;
+font-weight:800;
+border-radius:14px;
+padding:12px 18px;
+background:var(--yellow);
+color:#332b16;
+box-shadow:0 5px 0 #d7a83d;
+transition:.15s;
+}
+
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(2px);box-shadow:none}
+button.secondary{background:#fff;color:var(--navy);box-shadow:0 5px 0 #c6d7ef}
+button.dark{background:var(--navy);color:#fff;box-shadow:0 5px 0 #0d2148}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:14px max(18px,4vw);
+background:#fff9;
+backdrop-filter:blur(10px);
+position:sticky;
+top:0;
+z-index:5;
+border-bottom:1px solid #dbe8f8;
+}
+
+.brand{font-weight:1000;color:var(--navy);letter-spacing:.04em}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.pill{
+border-radius:99px;
+padding:8px 12px;
+background:#fff;
+font-weight:900;
+color:var(--navy);
+border:1px solid #dce8f6;
+}
+
+main{max-width:1050px;margin:auto;padding:24px 18px 70px}
+.screen{display:none}
+.screen.active{display:block}
+
+.hero{
+background:linear-gradient(135deg,#17356d,#4779d8);
+color:white;
+border-radius:30px;
+padding:clamp(24px,5vw,56px);
+box-shadow:var(--shadow);
+overflow:hidden;
+position:relative;
+}
+
+.hero:after{
+content:"▦  ∑  ×  ⊗";
+position:absolute;
+font-size:clamp(55px,10vw,120px);
+opacity:.1;
+right:3%;
+bottom:8%;
+letter-spacing:.1em;
+pointer-events:none;
+}
+
+.eyebrow{
+text-transform:uppercase;
+letter-spacing:.13em;
+font-weight:900;
+font-size:.8rem;
+color:#ffe8a3;
+}
+
+.hero h1{
+font-size:clamp(2.3rem,6vw,4.5rem);
+line-height:1.05;
+margin:.3em 0;
+}
+
+.hero p{max-width:650px;font-size:1.1rem;line-height:1.7}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+
+h2{color:var(--navy);font-size:clamp(1.5rem,4vw,2.2rem)}
+h3{color:var(--navy)}
+
+.card{
+background:#fff;
+border:1px solid #e3ecf8;
+border-radius:22px;
+padding:22px;
+box-shadow:var(--shadow);
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:16px;
+}
+
+.map{
+background:linear-gradient(140deg,#d5f4e9,#dcecff);
+padding:26px;
+border-radius:28px;
+position:relative;
+}
+
+.level{
+min-height:145px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+background:#fff;
+border-radius:20px;
+padding:18px;
+border:2px solid #d5e5f8;
+box-shadow:0 7px 0 #b7cfe8;
+}
+
+.level .emoji{font-size:2rem}
+.level small{color:#63738d}
+.level.done{border-color:#5ac49c;background:#f1fff9}
+.level h3{margin:8px 0}
+.level button{margin-top:12px;width:100%}
+
+.npc{
+display:flex;
+gap:16px;
+align-items:flex-start;
+background:#fff;
+border-radius:20px;
+padding:16px;
+margin:16px 0;
+border:2px solid #dbe9fb;
+}
+
+.npc .avatar{
+font-size:3rem;
+background:var(--yellow);
+border-radius:18px;
+padding:10px;
+}
+
+.npc p{margin:4px 0;line-height:1.55}
+
+.matrix{
+display:inline-grid;
+grid-template-columns:repeat(2,54px);
+gap:7px;
+padding:12px 18px;
+border-left:4px solid var(--blue);
+border-right:4px solid var(--blue);
+margin:10px;
+}
+
+.matrix span{
+background:#e9f2ff;
+border-radius:10px;
+text-align:center;
+padding:12px;
+font-weight:900;
+color:var(--navy);
+}
+
+.question{
+margin:12px 0;
+padding:16px;
+background:#f3f8ff;
+border-radius:16px;
+}
+
+.answers{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:10px;
+margin-top:14px;
+}
+
+.answers button{
+background:#fff;
+border:2px solid #d6e5f8;
+box-shadow:none;
+color:var(--navy);
+}
+
+.answers button:hover{background:#eaf4ff}
+
+.feedback{
+padding:14px;
+border-radius:14px;
+margin-top:12px;
+font-weight:800;
+display:none;
+}
+
+.feedback.show{display:block}
+.feedback.good{background:#d9f8e9;color:#176143}
+.feedback.bad{background:#fff0d3;color:#805200}
+
+.bar{
+height:14px;
+background:#e2eaf5;
+border-radius:99px;
+overflow:hidden;
+}
+
+.bar>div{
+height:100%;
+width:0;
+background:linear-gradient(90deg,#5ac49c,#ffd166);
+transition:.4s;
+}
+
+.resource{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+padding:16px;
+background:#f2f7ff;
+border-radius:18px;
+margin:12px 0;
+}
+
+.resource p{margin:5px 0}
+
+.field{
+width:100%;
+padding:12px;
+border:2px solid #dbe8f8;
+border-radius:12px;
+font:inherit;
+}
+
+.foot{
+text-align:center;
+color:#65748d;
+margin-top:35px;
+font-size:.9rem;
+}
+
+.hide{display:none!important}
+
+/* POPUP PETUNJUK BERMAIN */
+
+.modal-overlay{
+position:fixed;
+inset:0;
+background:rgba(12,29,62,.65);
+backdrop-filter:blur(7px);
+display:none;
+align-items:center;
+justify-content:center;
+padding:20px;
+z-index:100;
+}
+
+.modal-overlay.show{
+display:flex;
+animation:fadeIn .25s ease;
+}
+
+.modal-box{
+width:100%;
+max-width:480px;
+background:white;
+border-radius:26px;
+padding:26px;
+box-shadow:0 20px 60px #0003;
+position:relative;
+animation:slideUp .3s ease;
+max-height:85vh;
+overflow-y:auto;
+}
+
+.modal-header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin-bottom:15px;
+}
+
+.modal-header h2{
+margin:0;
+font-size:1.5rem;
+}
+
+.close-modal{
+width:38px;
+height:38px;
+padding:0;
+border-radius:50%;
+background:#edf3ff;
+color:var(--navy);
+box-shadow:none;
+font-size:22px;
+}
+
+.guide-item{
+display:flex;
+gap:13px;
+align-items:flex-start;
+padding:13px;
+background:#f3f7ff;
+border-radius:15px;
+margin:10px 0;
+}
+
+.guide-number{
+min-width:34px;
+height:34px;
+display:flex;
+align-items:center;
+justify-content:center;
+border-radius:11px;
+background:var(--navy);
+color:white;
+font-weight:900;
+}
+
+.guide-item p{
+margin:3px 0;
+line-height:1.5;
+}
+
+.modal-footer{margin-top:20px}
+.modal-footer button{width:100%}
+
+@keyframes fadeIn{
+from{opacity:0}
+to{opacity:1}
+}
+
+@keyframes slideUp{
+from{opacity:0;transform:translateY(25px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:600px){
+header{align-items:flex-start;gap:10px;flex-direction:column}
+.stats{width:100%}
+.hero{border-radius:22px}
+.card{padding:16px}
+.hero-buttons button{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="brand">✦ MATRIX ADVENTURE</div>
+<div class="stats">
+<span class="pill" id="scorePill">⭐ 0 poin</span>
+<span class="pill" id="progressPill">🗺️ 0/5 misi</span>
+</div>
+</header>
+
+<main>
+
+<!-- BERANDA -->
+
+<section id="home" class="screen active">
+
+<div class="hero">
+<div class="eyebrow">Math Adventure • Kelas XI SMA</div>
+<h1>Mission to<br>Matrix City!</h1>
+
+<p>
+Petualangan matematika dimulai. Jelajahi wilayah,
+pecahkan teka-teki, dan kuasai perkalian matriks
+untuk membuka gerbang Matrix City!
+</p>
+
+<div class="hero-buttons">
+<button onclick="go('map')">🚀 Mulai Petualangan</button>
+<button class="secondary" onclick="showGuide()">📜 Petunjuk Bermain</button>
+</div>
+</div>
+
+<div class="grid" style="margin-top:18px">
+
+<div class="card">
+<h3>🎯 Tujuan petualangan</h3>
+<p>
+Memahami konsep, syarat, ordo hasil, dan prosedur
+perkalian matriks serta menerapkannya dalam
+masalah kontekstual.
+</p>
+</div>
+
+<div class="card">
+<h3>🧭 Cara bermain</h3>
+<p>
+Jelajahi misi dari peta, baca petunjuk,
+kerjakan tantangan, dan kumpulkan poin
+untuk menyelesaikan petualangan.
+</p>
+</div>
+
+</div>
+</section>
+
+<!-- PETA -->
+
+<section id="map" class="screen">
+
+<h2>🗺️ Peta Petualangan</h2>
+<p>Pilih misi untuk menjelajahi Matrix City. Selesaikan tantangan mini untuk menandai progres.</p>
+
+<div class="map">
+<div class="grid">
+
+<div class="level" id="level1">
+<div>
+<span class="emoji">🧁</span>
+<small>QUEST 1</small>
+<h3>Misteri Toko Kue</h3>
+<p>Amati data dan ubah menjadi matriks.</p>
+</div>
+<button onclick="go('quest1')">Masuk Misi</button>
+</div>
+
+<div class="level" id="level2">
+<div>
+<span class="emoji">🎬</span>
+<small>QUEST 2</small>
+<h3>Rahasia Perkalian</h3>
+<p>Pelajari konsep melalui video.</p>
+</div>
+<button onclick="go('quest2')">Masuk Misi</button>
+</div>
+
+
+<div class="level" id="level3">
+<div>
+<span class="emoji">🔬</span>
+<small>QUEST 3</small>
+<h3>Laboratorium Matriks</h3>
+<p>Eksplorasi dan validasi.</p>
+</div>
+<button onclick="go('quest3')">Masuk Misi</button>
+</div>
+
+<div class="level" id="level4">
+<div>
+<span class="emoji">📗</span>
+<small>QUEST 4</small>
+<h3>Buku Tantangan</h3>
+<p>Kerjakan aktivitas e-LKPD.</p>
+</div>
+<button onclick="go('quest4')">Masuk Misi</button>
+</div>
+
+<div class="level" id="level5">
+<div>
+<span class="emoji">🏆</span>
+<small>FINAL QUEST</small>
+<h3>Quiz Arena</h3>
+<p>Uji pemahamanmu.</p>
+</div>
+<button onclick="go('final')">Masuk Misi</button>
+</div>
+
+</div>
+</div>
+
+<p><button class="secondary" onclick="go('home')">← Beranda</button></p>
+</section>
+
+<!-- QUEST 1 -->
+
+<section id="quest1" class="screen">
+
+<h2>🧁 Quest 1: Misteri Toko Kue Ria</h2>
+
+<div class="npc">
+<div class="avatar">🧑‍🍳</div>
+<div>
+<b>Chef Ria berkata:</b>
+<p>“Aku mencatat penjualan brownies dan donat selama dua hari. Bantu aku menyajikan data ini dalam bentuk matriks!”</p>
+</div>
+</div>
+
+<div class="card">
+<h3>Data penjualan</h3>
+
+<table style="border-collapse:collapse;width:100%;text-align:center">
+<tr>
+<th style="padding:12px">Hari</th>
+<th>Brownies</th>
+<th>Donat</th>
+</tr>
+<tr><td>Senin</td><td>20</td><td>15</td></tr>
+<tr><td>Selasa</td><td>25</td><td>10</td></tr>
+</table>
+
+<p>Susun data tersebut sebagai matriks dengan baris mewakili hari dan kolom mewakili jenis kue.</p>
+
+<div class="question">
+<b>Pilih matriks yang sesuai:</b>
+<div class="answers">
+<button onclick="checkQuest1(0)">A: [20 15; 25 10]</button>
+<button onclick="checkQuest1(1)">B: [20 25; 15 10]</button>
+<button onclick="checkQuest1(2)">C: [15 20; 10 25]</button>
+</div>
+<div id="q1feedback" class="feedback"></div>
+</div>
+</div>
+
+<p><button class="secondary" onclick="go('map')">← Kembali ke peta</button></p>
+</section>
+
+<!-- QUEST 2 -->
+
+<section id="quest2" class="screen">
+
+<h2>🎬 Quest 2: Rahasia Perkalian</h2>
+
+<div class="npc">
+<div class="avatar">🧙</div>
+<div>
+<b>Professor Matrix:</b>
+<p>“Ingat! Matriks A berordo m×n dapat dikalikan dengan matriks B berordo n×p. Ordo hasilnya m×p. Setiap elemen hasil diperoleh dari perkalian baris A dengan kolom B.”</p>
+</div>
+</div>
+
+<div class="card">
+<h3>🎥 Video pembelajaran</h3>
+
+<p>
+<iframe width="100%" height="315"
+src="https://www.youtube.com/embed/PJwfwQlsBx8"
+title="YouTube video player"
+frameborder="0"
+allowfullscreen>
+</iframe>
+</p>
+
+<input class="field" id="videoUrl" placeholder="Masukkan tautan video">
+<button style="margin-top:10px" onclick="openResource('videoUrl')">Buka Video</button>
+
+<p class="foot">Video belum ditambahkan? Lewati dulu dan lanjutkan membaca ringkasan.</p>
+</div>
+
+<div class="card" style="margin-top:16px">
+<h3>📌 Ringkasan</h3>
+<ul>
+<li>Jumlah kolom matriks pertama harus sama dengan jumlah baris matriks kedua.</li>
+<li>Jika A berordo m×n dan B berordo n×p, maka AB berordo m×p.</li>
+<li>Elemen hasil dihitung dengan mengalikan elemen baris dengan elemen kolom yang bersesuaian lalu menjumlahkannya.</li>
+</ul>
+
+<button onclick="complete(2);go('map')">Tandai selesai & kembali ke peta</button>
+</div>
+
+</section>
+
+<!-- QUEST 3 -->
+
+<section id="quest3" class="screen">
+
+<h2>🔬 Quest 3: Laboratorium Matriks</h2>
+
+<div class="npc">
+<div class="avatar">🤖</div>
+<div>
+<b>Robot Geo berkata:</b>
+<p>“Coba amati bagaimana baris matriks pertama bertemu dengan kolom matriks kedua. Gunakan simulasi untuk memeriksa hasilmu!”</p>
+</div>
+</div>
+
+<div class="card">
+
+<h3>GeoGebra</h3>
+<p>https://www.geogebra.org/classic?lang=en</p>
+
+<input class="field" id="geoUrl" placeholder="https://www.geogebra.org/classic?lang=en">
+
+<button style="margin-top:10px" onclick="openResource('geoUrl')">Buka GeoGebra</button>
+
+<hr>
+
+<h3>Eksplorasi mandiri</h3>
+
+<p>
+Jika A =
+<span class="matrix"><span>1</span><span>2</span><span>3</span><span>4</span></span>
+dan B =
+<span class="matrix"><span>2</span><span>0</span><span>1</span><span>3</span></span>,
+hitung AB.
+</p>
+
+<p>Elemen baris pertama kolom pertama: (1×2)+(2×1) = ?</p>
+
+<div class="answers">
+<button onclick="feedbackSimple(this,4,'Belum tepat. Hitung 1×2 ditambah 2×1.','Benar! 2+2=4.')">4</button>
+<button onclick="feedbackSimple(this,4,'Belum tepat. Hitung 1×2 ditambah 2×1.','Benar! 2+2=4.')">3</button>
+<button onclick="feedbackSimple(this,4,'Belum tepat. Hitung 1×2 ditambah 2×1.','Benar! 2+2=4.')">5</button>
+</div>
+
+<div id="geoFeedback" class="feedback"></div>
+
+<button style="margin-top:16px" onclick="complete(3);go('map')">Tandai selesai & kembali ke peta</button>
+
+</div>
+</section>
+
+<!-- QUEST 4 -->
+
+<section id="quest4" class="screen">
+
+<h2>📗 Quest 4: Buku Tantangan</h2>
+
+<div class="npc">
+<div class="avatar">📚</div>
+<div>
+<b>Buku Misi:</b>
+<p>“Selesaikan aktivitas berikut sebagai persiapan menghadapi tantangan final!”</p>
+</div>
+</div>
+
+<div class="card">
+
+<ol>
+<li>Kenali pengertian dan ordo matriks.</li>
+<li>Identifikasi elemen, baris, dan kolom.</li>
+<li>Kenali jenis matriks dan transpose.</li>
+<li>Latihan perkalian matriks berordo 2×2.</li>
+<li>Selesaikan masalah kontekstual.</li>
+</ol>
+
+<p>Masukkan tautan e-LKPD yang telah disiapkan.</p>
+
+<input class="field" id="lkpdUrl" placeholder="https://gentle-olive-al7gr4gw.edgeone.dev/">
+
+<button style="margin-top:10px" onclick="openResource('lkpdUrl')">Buka e-LKPD</button>
+
+<p style="margin-top:18px">Setelah mengerjakan e-LKPD, tandai misi ini selesai.</p>
+
+<button onclick="complete(4);go('map')">Tandai selesai & kembali ke peta</button>
+
+</div>
+</section>
+
+<!-- FINAL QUEST -->
+
+<section id="final" class="screen">
+
+<h2>🏆 Final Quest: Quiz Arena</h2>
+
+<div class="npc">
+<div class="avatar">🐉</div>
+<div>
+<b>Penjaga Matrix City:</b>
+<p>“Jawab tantangan dengan teliti. Buktikan kamu siap memasuki Matrix City!”</p>
+</div>
+</div>
+
+<div class="card">
+
+<p>Masukkan tautan QuizWhizzer (opsional), atau kerjakan mini-kuis di bawah ini.</p>
+
+<input class="field" id="quizUrl" placeholder="https://app.quizwhizzer.com/quiz/">
+
+<button style="margin-top:10px" onclick="openResource('quizUrl')">Buka QuizWhizzer</button>
+
+<hr>
+
+<div id="quizArea">
+<h3 id="quizTitle"></h3>
+<p id="quizQuestion"></p>
+<div class="answers" id="quizAnswers"></div>
+<div id="quizFeedback" class="feedback"></div>
+<button id="nextQuiz" class="hide" style="margin-top:14px" onclick="nextQuiz()">Soal berikutnya</button>
+</div>
+
+<div id="quizDone" class="hide">
+<h3>✨ Tantangan selesai!</h3>
+<p id="quizResult"></p>
+<button onclick="complete(5);go('victory')">Claim reward & lanjut</button>
+</div>
+
+</div>
+</section>
+
+<!-- VICTORY -->
+
+<section id="victory" class="screen">
+
+<div class="hero">
+<div class="eyebrow">Achievement unlocked</div>
+<h1>🏆 Matrix City!</h1>
+
+<p>Selamat, penjelajah! Kamu telah menyelesaikan perjalanan belajar. Terus berlatih dan jangan takut mencoba.</p>
+
+<div class="hero-buttons">
+<button onclick="go('reflect')">🌱 Refleksi</button>
+<button class="secondary" onclick="go('map')">🗺️ Kembali ke peta</button>
+</div>
+</div>
+
+<div class="card" style="margin-top:18px">
+<h3>📌 Rangkuman</h3>
+<p>Perkalian matriks dapat dilakukan jika jumlah kolom matriks pertama sama dengan jumlah baris matriks kedua. Ordo hasil mengikuti jumlah baris matriks pertama dan jumlah kolom matriks kedua. Setiap elemen hasil diperoleh melalui perkalian baris dengan kolom yang bersesuaian dan penjumlahan hasilnya.</p>
+
+<button onclick="go('reflect')">Lanjut refleksi</button>
+</div>
+
+</section>
+
+<!-- REFLEKSI -->
+
+<section id="reflect" class="screen">
+
+<h2>🌱 Refleksi Penjelajah</h2>
+
+<div class="card">
+
+<label for="reflection">Tuliskan refleksimu:</label>
+
+<textarea id="reflection" class="field" rows="5"
+placeholder="Apa yang telah saya pahami? Bagian mana yang masih sulit? Bagaimana GeoGebra membantu saya?"></textarea>
+
+<button style="margin-top:12px" onclick="saveReflection()">Simpan refleksi di perangkat</button>
+
+<div id="reflectionFeedback" class="feedback"></div>
+
+<p><button class="secondary" onclick="go('map')">Kembali ke peta</button></p>
+
+</div>
+</section>
+
+</main>
+
+<footer class="foot">
+MATRIX ADVENTURE • Media pembelajaran perkalian matriks • Kelas XI SMA
+</footer>
+
+<!-- MODAL PETUNJUK BERMAIN -->
+
+<div class="modal-overlay" id="guideModal" onclick="closeGuideOutside(event)">
+
+<div class="modal-box">
+
+<div class="modal-header">
+<h2>📜 Petunjuk Bermain</h2>
+<button class="close-modal" onclick="closeGuide()">×</button>
+</div>
+
+<p style="color:#63738d">
+Selamat datang di Matrix City! Ikuti langkah-langkah berikut untuk menyelesaikan petualangan.
+</p>
+
+<div class="guide-item">
+<div class="guide-number">1</div>
+<div>
+<b>🚀 Mulai Petualangan</b>
+<p>Klik tombol Mulai Petualangan untuk membuka peta misi.</p>
+</div>
+</div>
+
+<div class="guide-item">
+<div class="guide-number">2</div>
+<div>
+<b>🗺️ Pilih Misi</b>
+<p>Pilih salah satu dari lima misi yang tersedia di peta petualangan.</p>
+</div>
+</div>
+
+<div class="guide-item">
+<div class="guide-number">3</div>
+<div>
+<b>📚 Pelajari Materi</b>
+<p>Baca petunjuk, amati contoh, dan gunakan media pembelajaran yang tersedia.</p>
+</div>
+</div>
+
+<div class="guide-item">
+<div class="guide-number">4</div>
+<div>
+<b>⭐ Kumpulkan Poin</b>
+<p>Kerjakan tantangan dengan benar untuk mendapatkan poin dan menyelesaikan misi.</p>
+</div>
+</div>
+
+<div class="guide-item">
+<div class="guide-number">5</div>
+<div>
+<b>🏆 Selesaikan Petualangan</b>
+<p>Masuk ke Final Quest, kerjakan kuis, dan raih pencapaian Matrix City!</p>
+</div>
+</div>
+
+<div class="modal-footer">
+<button onclick="closeGuide()">Mengerti, Ayo Bermain! 🚀</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let score=0;
+let completed=new Set();
+let quizIndex=0;
+let quizScore=0;
+let answered=false;
+
+const quiz=[
+{
+q:"Jika A berordo 2×3 dan B berordo 3×4, ordo AB adalah…",
+a:["2×4","3×3","4×2"],
+c:0,
+exp:"Ordo AB adalah 2×4: baris A dan kolom B."
+},
+{
+q:"Syarat perkalian A×B dapat dilakukan adalah…",
+a:["Baris A = baris B","Kolom A = baris B","Kolom A = kolom B"],
+c:1,
+exp:"Jumlah kolom A harus sama dengan jumlah baris B."
+},
+{
+q:"Jika [1 2; 3 4] dikalikan [2 0; 1 3], elemen (1,1) hasilnya…",
+a:["2","3","4"],
+c:2,
+exp:"(1×2)+(2×1)=4."
+},
+{
+q:"Jika A berordo 3×2 dan B berordo 2×5, ordo AB adalah…",
+a:["3×5","2×2","5×3"],
+c:0,
+exp:"Ordo hasil adalah 3×5."
+},
+{
+q:"Untuk menghitung elemen hasil di posisi (i,j), kita mengalikan…",
+a:["Kolom i dengan baris j","Baris i dengan kolom j","Baris i dengan baris j"],
+c:1,
+exp:"Elemen (i,j) berasal dari baris i matriks pertama dan kolom j matriks kedua."
+}
+];
+
+// NAVIGASI HALAMAN
+
+function go(id){
+
+document.querySelectorAll('.screen').forEach(s=>{
+s.classList.remove('active');
+});
+
+document.getElementById(id).classList.add('active');
+
+window.scrollTo({
+top:0,
+behavior:'smooth'
+});
+
+if(id==='final' && !document.getElementById('quizDone').classList.contains('hide')){
+renderQuiz();
+}
+
+}
+
+// FUNGSI PETUNJUK BERMAIN
+
+function showGuide(){
+document.getElementById('guideModal').classList.add('show');
+document.body.style.overflow='hidden';
+}
+
+function closeGuide(){
+document.getElementById('guideModal').classList.remove('show');
+document.body.style.overflow='';
+}
+
+function closeGuideOutside(event){
+if(event.target.id==='guideModal'){
+closeGuide();
+}
+}
+
+document.addEventListener('keydown',function(event){
+if(event.key==='Escape'){
+closeGuide();
+}
+});
+
+// UPDATE SKOR
+
+function updateStats(){
+
+document.getElementById('scorePill').textContent='⭐ '+score+' poin';
+
+document.getElementById('progressPill').textContent='🗺️ '+completed.size+'/5 misi';
+
+[1,2,3,4,5].forEach(n=>{
+
+const el=document.getElementById('level'+n);
+
+if(el && completed.has(n)){
+el.classList.add('done');
+}
+
+});
+
+}
+
+// SELESAI MISI
+
+function complete(n){
+
+if(!completed.has(n)){
+completed.add(n);
+score+=10;
+updateStats();
+}
+
+}
+
+// QUEST 1
+
+function checkQuest1(choice){
+
+let f=document.getElementById('q1feedback');
+
+f.className='feedback show '+(choice===0?'good':'bad');
+
+f.textContent=choice===0
+?'Benar! Baris menunjukkan hari, kolom menunjukkan jenis kue. +10 poin'
+:'Belum tepat. Baris harus mewakili hari dan kolom mewakili jenis kue.';
+
+if(choice===0){
+complete(1);
+}
+
+}
+
+// BUKA LINK
+
+function openResource(id){
+
+let v=document.getElementById(id).value.trim();
+
+if(!v){
+alert('Masukkan tautan terlebih dahulu.');
+return;
+}
+
+if(!/^https?:\/\//i.test(v)){
+alert('Tautan sebaiknya diawali https://');
+return;
+}
+
+window.open(v,'_blank','noopener');
+
+}
+
+// QUEST 3
+
+function feedbackSimple(btn,correct,wrong,right){
+
+let f=document.getElementById('geoFeedback');
+
+let isCorrect=Number(btn.textContent)===correct;
+
+f.className='feedback show '+(isCorrect?'good':'bad');
+
+f.textContent=isCorrect?right:wrong;
+
+if(isCorrect){
+complete(3);
+}
+
+}
+
+// RENDER KUIS
+
+function renderQuiz(){
+
+if(quizIndex>=quiz.length){
+
+document.getElementById('quizArea').classList.add('hide');
+
+document.getElementById('quizDone').classList.remove('hide');
+
+document.getElementById('quizResult').textContent=
+'Kamu memperoleh '+quizScore+' dari '+quiz.length+
+' jawaban benar. Skor mini-kuis: '+(quizScore*10)+' poin.';
+
+score+=quizScore*10;
+updateStats();
+
+return;
+
+}
+
+answered=false;
+
+let q=quiz[quizIndex];
+
+document.getElementById('quizTitle').textContent=
+'Pertanyaan '+(quizIndex+1)+' dari '+quiz.length;
+
+document.getElementById('quizQuestion').textContent=q.q;
+
+document.getElementById('quizFeedback').className='feedback';
+
+document.getElementById('nextQuiz').classList.add('hide');
+
+let a=document.getElementById('quizAnswers');
+
+a.innerHTML='';
+
+q.a.forEach((x,i)=>{
+
+let b=document.createElement('button');
+
+b.textContent=x;
+
+b.onclick=()=>answerQuiz(i);
+
+a.appendChild(b);
+
+});
+
+}
+
+// JAWAB KUIS
+
+function answerQuiz(i){
+
+if(answered)return;
+
+answered=true;
+
+let q=quiz[quizIndex];
+
+let f=document.getElementById('quizFeedback');
+
+f.className='feedback show '+(i===q.c?'good':'bad');
+
+f.textContent=i===q.c
+?'Benar! '+q.exp
+:'Belum tepat. '+q.exp;
+
+if(i===q.c){
+quizScore++;
+}
+
+document.getElementById('nextQuiz').classList.remove('hide');
+
+}
+
+// SOAL BERIKUTNYA
+
+function nextQuiz(){
+
+quizIndex++;
+renderQuiz();
+
+}
+
+// SIMPAN REFLEKSI
+
+function saveReflection(){
+
+let v=document.getElementById('reflection').value.trim();
+
+let f=document.getElementById('reflectionFeedback');
+
+if(!v){
+
+f.className='feedback show bad';
+
+f.textContent='Tuliskan refleksi terlebih dahulu.';
+
+return;
+
+}
+
+try{
+
+localStorage.setItem('matrixAdventureReflection',v);
+
+f.className='feedback show good';
+
+f.textContent='Refleksi tersimpan di browser perangkat ini.';
+
+}catch(e){
+
+f.className='feedback show bad';
+
+f.textContent='Browser tidak mendukung penyimpanan. Salin refleksimu agar tidak hilang.';
+
+}
+
+}
+
+// INISIALISASI
+
+updateStats();
+renderQuiz();
+
+</script>
+
+</body>
+</html>
